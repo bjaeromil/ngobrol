@@ -233,6 +233,11 @@ val SCENARIOS: List<Scenario> = listOf(
 )
 
 val UI_EN: Map<String, String> = mapOf(
+    "bgT" to "Background photo",
+    "bgSub" to "Use one of your photos behind the app",
+    "bgPick" to "Choose photo",
+    "bgChange" to "Change photo",
+    "bgRemove" to "Remove",
     "sub" to "everyday Indonesian, made simple",
     "learn" to "Lessons",
     "sit" to "Phrasebook",
@@ -348,6 +353,11 @@ val GUIDE_EN = Guide(
 )
 
 val UI_IT: Map<String, String> = mapOf(
+    "bgT" to "Foto di sfondo",
+    "bgSub" to "Usa una tua foto dietro l'app",
+    "bgPick" to "Scegli foto",
+    "bgChange" to "Cambia foto",
+    "bgRemove" to "Rimuovi",
     "sub" to "indonesiano per la vita di tutti i giorni",
     "learn" to "Lezioni",
     "sit" to "Frasario",

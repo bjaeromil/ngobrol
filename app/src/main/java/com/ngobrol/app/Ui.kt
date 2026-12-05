@@ -1,6 +1,15 @@
 package com.ngobrol.app
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -68,27 +77,35 @@ fun NgobrolApp(state: AppState, speaker: Speaker) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
 
     val lesson = LESSONS.firstOrNull { it.id == lessonId }
-    if (lesson != null) {
-        key(lesson.id) {
-            LessonScreen(lesson, state, speaker, onClose = { lessonId = null },
-                onNext = { lessonId = if (it.id == lessonId) null else it.id })
+    val ctx = LocalContext.current
+    val photo = remember(state.bgVersion) { Background.load(ctx) }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (photo != null) {
+            Image(photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = .78f)))
         }
-        return
-    }
-    BackHandler(enabled = section != Section.LEARN || scenarioKey != null) {
-        if (section == Section.PHRASES && scenarioKey != null && !wide) scenarioKey = null
-        else section = Section.LEARN
-    }
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Header(state, speaker, section) { section = it }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (section) {
-                Section.LEARN -> LearnScreen(state, wide) { lessonId = it.id }
-                Section.PHRASES -> PhrasebookScreen(state, speaker, wide, scenarioKey,
-                    onOpen = { scenarioKey = it },
-                    onPractice = { practiceScope = it; section = Section.PRACTICE })
-                Section.PRACTICE -> PracticeScreen(state, speaker, practiceScope) { practiceScope = it }
-                Section.BASICS -> BasicsScreen(state, speaker)
+        if (lesson != null) {
+            key(lesson.id) {
+                LessonScreen(lesson, state, speaker, onClose = { lessonId = null },
+                    onNext = { lessonId = if (it.id == lessonId) null else it.id })
+            }
+        } else {
+            BackHandler(enabled = section != Section.LEARN || scenarioKey != null) {
+                if (section == Section.PHRASES && scenarioKey != null && !wide) scenarioKey = null
+                else section = Section.LEARN
+            }
+            Column(Modifier.fillMaxSize()) {
+                Header(state, speaker, section) { section = it }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    when (section) {
+                        Section.LEARN -> LearnScreen(state, wide) { lessonId = it.id }
+                        Section.PHRASES -> PhrasebookScreen(state, speaker, wide, scenarioKey,
+                            onOpen = { scenarioKey = it },
+                            onPractice = { practiceScope = it; section = Section.PRACTICE })
+                        Section.PRACTICE -> PracticeScreen(state, speaker, practiceScope) { practiceScope = it }
+                        Section.BASICS -> BasicsScreen(state, speaker)
+                    }
+                }
             }
         }
     }
@@ -303,6 +320,8 @@ fun StreakPanel(state: AppState, onStart: (Lesson) -> Unit) {
     Spacer(Modifier.height(14.dp))
     ReminderCard(state)
     Spacer(Modifier.height(14.dp))
+    BackgroundCard(state)
+    Spacer(Modifier.height(14.dp))
     Text(s["how"], color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp)
 }
 
@@ -327,6 +346,43 @@ fun ReminderCard(state: AppState) {
                 Text("%02d:00".format(state.reminderHour), Modifier.padding(horizontal = 12.dp), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                 OutlinedButton(onClick = { state.setReminder(true, (state.reminderHour + 1) % 24) }) { Text("+") }
             }
+        }
+    }
+}
+
+@Composable
+fun BackgroundCard(state: AppState) {
+    val s = state.s
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    val hasPhoto = remember(state.bgVersion) { Background.load(ctx) != null }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            busy = true
+            scope.launch {
+                withContext(Dispatchers.IO) { Background.save(ctx, uri) }
+                busy = false
+                state.backgroundChanged()
+            }
+        }
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Face, null, tint = Red)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(s["bgT"], fontWeight = FontWeight.ExtraBold)
+                Text(s["bgSub"], fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = Red),
+            ) { Text(if (busy) "…" else if (hasPhoto) s["bgChange"] else s["bgPick"]) }
+            if (hasPhoto) OutlinedButton(onClick = { Background.clear(ctx); state.backgroundChanged() }) { Text(s["bgRemove"]) }
         }
     }
 }

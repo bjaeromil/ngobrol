@@ -207,7 +207,7 @@ fun LessonScreen(lesson: Lesson, state: AppState, speaker: Speaker, onClose: () 
     val progress = if (phase == Phase.FINISHED) 1f else index.toFloat() / steps.size
 
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+        Modifier.fillMaxSize()
             .statusBarsPadding().navigationBarsPadding().imePadding(),
     ) {
         // top bar: close + progress
@@ -335,7 +335,7 @@ fun LessonScreen(lesson: Lesson, state: AppState, speaker: Speaker, onClose: () 
         val footBg = when {
             phase == Phase.RESULT && fbOk -> Good.copy(alpha = .14f)
             phase == Phase.RESULT -> Bad.copy(alpha = .14f)
-            else -> MaterialTheme.colorScheme.background
+            else -> Color.Transparent
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Box(Modifier.fillMaxWidth().background(footBg), contentAlignment = Alignment.Center) {

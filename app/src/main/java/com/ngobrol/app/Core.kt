@@ -92,6 +92,10 @@ class AppState(ctx: Context) {
     var reminderHour by mutableIntStateOf(prefs.reminderHour)
         private set
 
+    var bgVersion by mutableIntStateOf(0)
+        private set
+    fun backgroundChanged() { bgVersion++ }
+
     val s: Strings get() = Strings(lang)
     val streak: Int get() = streakOf(days)
     val doneToday: Boolean get() = days.contains(todayKey())
