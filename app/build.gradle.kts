@@ -16,6 +16,16 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Fixed key so every new build installs over the previous one (progress is kept).
+        getByName("debug") {
+            storeFile = file("ngobrol.keystore")
+            storePassword = "ngobrol123"
+            keyAlias = "ngobrol"
+            keyPassword = "ngobrol123"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
