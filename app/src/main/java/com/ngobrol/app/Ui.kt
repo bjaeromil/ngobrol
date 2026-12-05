@@ -120,8 +120,7 @@ fun Header(state: AppState, speaker: Speaker, section: Section, onSection: (Sect
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Ngobrol", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                if (LocalConfiguration.current.screenWidthDp >= 420)
-                    Text(s["sub"], color = Color.White.copy(alpha = .9f), fontSize = 13.sp)
+                Text(s["sub"], color = Color.White.copy(alpha = .9f), fontSize = 13.sp, lineHeight = 16.sp)
             }
             Row(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .18f)).padding(3.dp)) {
                 Lang.entries.forEach { l ->
